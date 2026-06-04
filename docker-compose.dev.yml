@@ -1,0 +1,18 @@
+version: "3.9"
+
+# Development override – adds hot reload and exposes ports
+services:
+  bot:
+    build:
+      target: builder
+    command: npm run dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+
+  postgres:
+    ports:
+      - "5432:5432"

@@ -1,0 +1,45 @@
+{
+  "name": "vpn-telegram-bot",
+  "version": "1.0.0",
+  "description": "Production-ready Telegram VPN subscription bot with 3X-UI panel integration",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "migrate": "node -r ts-node/register src/db/migrate.ts",
+    "lint": "eslint src/**/*.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "grammy": "^1.27.0",
+    "@grammyjs/runner": "^2.0.3",
+    "@grammyjs/ratelimiter": "^1.1.4",
+    "pg": "^8.12.0",
+    "knex": "^3.1.0",
+    "axios": "^1.7.0",
+    "winston": "^3.14.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "dotenv": "^16.4.0",
+    "uuid": "^10.0.0",
+    "node-cron": "^3.0.3",
+    "zod": "^3.23.0",
+    "dayjs": "^1.11.13",
+    "rate-limiter-flexible": "^5.0.3",
+    "crypto": "^1.0.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/uuid": "^10.0.0",
+    "@types/node-cron": "^3.0.11",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.5.0",
+    "ts-node": "^10.9.0",
+    "ts-node-dev": "^2.0.0",
+    "eslint": "^9.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0"
+  }
+}
