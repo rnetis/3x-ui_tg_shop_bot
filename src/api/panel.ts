@@ -107,6 +107,16 @@ class PanelApiClient {
 
   // ── Clients ───────────────────────────────────────────────
 
+  async getClient(email: string): Promise<PanelClient | null> {
+    await this.ensureAuth();
+    const res = await this.client.get(`/panel/api/clients/get/${encodeURIComponent(email)}`);
+    if (!res.data.success) {
+      logger.warn(`[Panel] Failed to get client: ${email}`);
+      return null;
+    }
+    return res.data.obj as PanelClient;
+  }
+
   async addClient(params: {
     inboundIds: number[];
     email: string;
@@ -136,22 +146,33 @@ class PanelApiClient {
 
     if (!res.data.success) throw new Error(`Failed to add client: ${res.data.msg}`);
 
-    // The response obj contains the created client including server-generated UUID
-    const obj = res.data.obj ?? {};
-    const createdClient = (obj.client ?? obj) as PanelClient;
-    const uuid = createdClient.id ?? '';
+    // The add endpoint does not return the full client.
+    // We use the new getClient method to fetch it.
+    const client = await this.getClient(params.email);
+    if (!client) throw new Error(`Failed to retrieve newly created client: ${params.email}`);
+
+    const uuid = client.id ?? '';
 
     logger.info(`[Panel] Client added: ${params.email} (${uuid})`);
 
-    return { uuid, email: params.email, client: createdClient };
+    return { uuid, email: params.email, client: client };
   }
 
   async updateClient(email: string, updates: Partial<PanelClient>): Promise<void> {
     await this.ensureAuth();
 
+    const currentClient = await this.getClient(email);
+    if (!currentClient) throw new Error(`Client not found for update: ${email}`);
+
+    // Since 3x-ui API requires replacing the row, we must supply the full set of fields.
+    const updatedClient = {
+        ...currentClient,
+        ...updates
+    };
+
     const res = await this.client.post(
       `/panel/api/clients/update/${encodeURIComponent(email)}`,
-      { email, ...updates },
+      updatedClient,
     );
 
     if (!res.data.success) throw new Error(`Failed to update client: ${res.data.msg}`);
